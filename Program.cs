@@ -10,7 +10,9 @@ var data = Path.GetFullPath(settings["Monitor:DataDirectory"] ?? "data", AppCont
 host.Services.AddWindowsService(options => options.ServiceName = "GibEbelgeTakip");
 host.Services.AddSerilog(log => log.WriteTo.Console()
     .WriteTo.File(Path.Combine(data, "logs", "monitor-.log"), rollingInterval: RollingInterval.Day));
-host.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(30) });
+var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("GibEbelgeTakip/1.0");
+host.Services.AddSingleton(httpClient);
 host.Services.AddSingleton(new SeenStore(Path.Combine(data,
     settings.GetValue("Monitor:Demo", true) ? "demo-seen.json" : "seen.json")));
 host.Services.AddSingleton<AnnouncementMonitor>();
